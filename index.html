@@ -1,0 +1,3045 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>七七软件商城</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#007AFF" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="七七商城" />
+    <style>
+        /* ===== 全局重置 & 基础样式 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f2f2f7;
+            color: #000;
+            padding-bottom: calc(104px + env(safe-area-inset-bottom));
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input,
+        textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* ===== 通用组件 ===== */
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            cursor: default;
+            margin-left: 4px;
+            background: #8E8E93;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+        .verified-badge i {
+            color: #fff;
+            font-size: 10px;
+        }
+        .badge-gold { background: linear-gradient(135deg, #FFD700, #FF9900); }
+        .badge-blue { background: linear-gradient(135deg, #00D8FF, #007AFF); }
+        .badge-gray { background: linear-gradient(135deg, #9a9aa0, #727278); }
+        .badge-red { background: linear-gradient(135deg, #FF3B30, #D70015); }
+
+        /* ===== 页面切换 ===== */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            background: rgba(242, 242, 247, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: 90;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+        }
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .app-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            margin: 0;
+            flex: 1;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #007AFF;
+            font-size: 17px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .back-btn i {
+            font-size: 18px;
+        }
+        .sticky-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: none;
+        }
+        .sticky-visit-btn {
+            flex-shrink: 0;
+            display: none;
+        }
+
+        /* ===== 搜索栏 ===== */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #e4e4ea;
+            border-radius: 10px;
+            padding: 7px 12px;
+            flex: 1;
+            min-width: 120px;
+        }
+        .search-bar:focus-within {
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.18);
+        }
+        .search-icon {
+            color: #8e8e93;
+            margin-right: 8px;
+            font-size: 14px;
+        }
+        .search-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* ===== 容器 & 标题 ===== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px 20px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 24px 0 12px;
+        }
+        .section-title:first-child { margin-top: 8px; }
+
+        /* ===== 分类标签 ===== */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 16px;
+        }
+        .category-tab {
+            padding: 7px 16px;
+            background: #e5e5ea;
+            border-radius: 18px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .category-tab.active { background: #007AFF; color: #fff; }
+
+        /* ===== 榜单切换标签（首页） ===== */
+        .rank-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0 14px;
+        }
+        .rank-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 18px;
+            background: #e5e5ea;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #555;
+        }
+        .rank-tab i {
+            font-size: 14px;
+        }
+        .rank-tab.active {
+            background: #007AFF;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+        }
+        .rank-tab:hover:not(.active) {
+            background: #d1d1d6;
+        }
+
+        /* ===== 精选卡片 ===== */
+        /* ===== 轮播卡（真实图片背景） ===== */
+        .ad-card {
+            position: relative;
+            height: 200px;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            color: #fff;
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            box-shadow: 0 12px 36px rgba(0, 90, 200, 0.28);
+        }
+        .ad-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            z-index: 0;
+        }
+        .ad-shade {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0) 20%,
+                rgba(0, 0, 0, 0.45) 62%,
+                rgba(0, 0, 0, 0.82) 100%);
+        }
+        .ad-content {
+            position: relative;
+            z-index: 2;
+        }
+        .ad-badge {
+            display: inline-flex;
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 0.5px solid rgba(255, 255, 255, 0.45);
+            margin-bottom: 8px;
+        }
+        .ad-title {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 0 0 4px;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+        }
+        .ad-desc {
+            font-size: 13px;
+            line-height: 1.45;
+            opacity: 0.92;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ===== 应用列表项 ===== */
+        .app-list {
+            background: rgba(255, 255, 255, 0.46);
+            -webkit-backdrop-filter: blur(14px) saturate(170%);
+            backdrop-filter: blur(14px) saturate(170%);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 0.5px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 2px 12px rgba(31, 38, 135, 0.07);
+        }
+        .app-list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: background 0.2s;
+            min-height: 80px;
+        }
+        .app-list-item:last-child { border-bottom: none; }
+        .app-list-item:hover { background: rgba(248, 248, 250, 0.55); }
+
+        .rank-number {
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: #999;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: transparent;
+        }
+        .top-1 { color: #fff; background: #FF9500; }
+        .top-2 { color: #fff; background: #A8A8A8; }
+        .top-3 { color: #fff; background: #CD7F32; }
+
+        .app-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: #e5e5ea;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .app-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .app-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 2px;
+        }
+        .app-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #000;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .app-rating-downloads {
+            font-size: 12px;
+            color: #888;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .app-rating-downloads i {
+            color: #FFB800;
+            font-size: 11px;
+        }
+        .app-author-row {
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+        }
+        .app-author-name { cursor: pointer; }
+        .app-author-name:hover { color: #007AFF; }
+        .app-desc {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-update-time {
+            font-size: 11px;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 1px;
+        }
+        .app-update-time i {
+            font-size: 11px;
+            color: #888;
+        }
+        .app-update-time .update-date {
+            font-weight: 500;
+            color: #007AFF;
+        }
+
+        .visit-btn {
+            padding: 6px 16px;
+            border-radius: 18px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 60px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .visit-btn.online { background: #e5e5ea; color: #007AFF; }
+        .visit-btn.beta { background: rgba(255, 149, 0, 0.15); color: #FF9500; }
+        .visit-btn.offline,
+        .visit-btn.error { color: #888; cursor: not-allowed; }
+        .visit-btn.blocked { background: #e5e5ea; color: #c7c7cc; cursor: not-allowed; }
+        .app-warn-text {
+            font-size: 11px;
+            color: #FF3B30;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+        .app-warn-text i { font-size: 11px; }
+
+        /* ===== 详情页 ===== */
+        .detail-header {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            gap: 16px;
+        }
+        .detail-header .app-icon { width: 90px; height: 90px; border-radius: 20px; font-size: 40px; }
+        .detail-header .app-name { font-size: 24px; font-weight: 700; color: #000; margin-bottom: 6px; }
+        .detail-author-row {
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .detail-author-row:hover { color: #007AFF; }
+
+        .detail-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; padding: 4px 8px; }
+        .stat-value { font-size: 18px; font-weight: 700; color: #007AFF; margin-bottom: 4px; }
+        .stat-label { font-size: 12px; color: #888; }
+
+        .screenshots {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .screenshot {
+            width: 150px;
+            height: 270px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: #eee;
+            cursor: pointer;
+            transition: transform 0.15s;
+            position: relative;
+        }
+        .screenshot:hover { transform: scale(1.02); }
+        .screenshot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .detail-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 20px 0 10px;
+        }
+        .detail-description {
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-line;
+            color: #333;
+        }
+
+        .update-log {
+            background: #fff;
+            border-radius: 14px;
+            padding: 4px 16px;
+        }
+        .update-item {
+            padding: 12px 0;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+        }
+        .update-item:last-child { border-bottom: none; }
+        .update-version {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .update-date { font-size: 12px; color: #888; font-weight: 400; }
+        .update-content {
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-line;
+            color: #333;
+        }
+
+        .developer-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .developer-card:hover { background: #f8f8fa; }
+        .dev-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: #e5e5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .dev-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .dev-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .dev-name { font-size: 16px; font-weight: 600; }
+        .dev-desc { font-size: 13px; color: #888; }
+        .dev-arrow { color: #ccc; font-size: 18px; margin-left: auto; }
+        .dev-arrow i { color: #ccc; }
+
+        .collaborator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+        .collaborator-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #f8f8fa;
+        }
+        .collaborator-item:hover { background: #e8e8ee; }
+        .collaborator-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #e5e5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .collaborator-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .collaborator-info {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .collaborator-role {
+            font-size: 11px;
+            color: #888;
+            display: block;
+            margin-top: 1px;
+        }
+
+        .info-list {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-label { color: #888; }
+        .info-value { font-weight: 500; }
+
+        /* ===== 开发者页 ===== */
+        .developer-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .developer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            overflow: hidden;
+            background: #e5e5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+        .developer-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .developer-name-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .developer-name { font-size: 24px; font-weight: 700; }
+        .dev-rating-downloads {
+            font-size: 14px;
+            color: #888;
+            font-weight: 400;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 6px;
+        }
+        .developer-desc { font-size: 14px; color: #888; }
+        .developer-stats {
+            display: flex;
+            justify-content: center;
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== 社区（保留页面但不再切换） ===== */
+        .community-tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 14px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        .community-tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #888;
+        }
+        .community-tab.active { background: #007AFF; color: #fff; font-weight: 600; }
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .post-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .post-card.official {
+            border: 1px solid rgba(255, 59, 48, 0.25);
+            background: #fff9f9;
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .post-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #e5e5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .post-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .post-user-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        .post-username { font-size: 15px; font-weight: 600; }
+        .username-official { color: #FF3B30 !important; }
+        .post-time { font-size: 12px; color: #888; }
+        .post-content {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            white-space: pre-line;
+        }
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 10px;
+            border-top: 0.5px solid #eee;
+        }
+        .post-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: #888;
+            cursor: pointer;
+        }
+        .post-action:hover { color: #007AFF; }
+        .post-action i {
+            font-size: 14px;
+        }
+
+        /* ===== 创作者列表 ===== */
+        .creator-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .creator-item {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .creator-item:hover { background: #f8f8fa; }
+        .creator-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: #e5e5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .creator-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .creator-info { flex: 1; }
+        .creator-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .creator-name { font-size: 16px; font-weight: 600; }
+        .creator-desc { font-size: 13px; color: #888; }
+        .creator-arrow { color: #ccc; font-size: 18px; }
+        .creator-arrow i { color: #ccc; }
+
+        /* ===== 底部导航 ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 480px;
+            z-index: 999;
+            border-radius: 28px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .bottom-nav.hidden {
+            transform: translate(-50%, calc(100% + 40px));
+            opacity: 0;
+            pointer-events: none;
+        }
+        .bottom-nav-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 12px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #8E8E93;
+            font-size: 10px;
+            cursor: pointer;
+            padding: 4px 12px;
+            gap: 2px;
+        }
+        .nav-item.active { color: #007AFF; }
+        .nav-icon { font-size: 20px; margin-bottom: 0; }
+        .nav-icon i { font-size: 20px; }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal-header h3 { font-size: 20px; font-weight: 700; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #888;
+            cursor: pointer;
+            padding: 0 8px;
+        }
+        .modal-close:hover { color: #000; }
+        .modal-update-item {
+            padding: 12px 0;
+            border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+        }
+        .modal-update-item:last-child { border-bottom: none; }
+        .modal-update-version {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .modal-update-date { font-size: 12px; color: #888; font-weight: 400; }
+        .modal-update-content {
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-line;
+            color: #333;
+        }
+
+        /* ===== 自定义提示弹窗 ===== */
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .alert-overlay.active { display: flex; }
+        .alert-card {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 340px;
+            width: 100%;
+            padding: 28px 24px 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .alert-icon { font-size: 44px; margin-bottom: 12px; display: block; }
+        .alert-icon i { font-size: 44px; color: #FF9500; }
+        .alert-title { font-size: 18px; font-weight: 700; color: #000; margin-bottom: 6px; }
+        .alert-message { font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 20px; }
+        .alert-btn {
+            background: #007AFF;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            min-width: 100px;
+        }
+        .alert-btn:hover { background: #0055CC; }
+        .alert-btn:active { transform: scale(0.96); }
+
+        /* ===== 社区独立提示弹窗 ===== */
+        .community-notice-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .community-notice-overlay.active { display: flex; }
+        .community-notice-card {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 380px;
+            width: 100%;
+            padding: 32px 24px 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .community-notice-card .notice-icon {
+            font-size: 48px;
+            color: #007AFF;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .community-notice-card .notice-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 8px;
+        }
+        .community-notice-card .notice-message {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+        .notice-btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .notice-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            min-width: 80px;
+        }
+        .notice-btn:active { transform: scale(0.96); }
+        .notice-btn.cancel {
+            background: #e5e5ea;
+            color: #555;
+        }
+        .notice-btn.cancel:hover { background: #d1d1d6; }
+        .notice-btn.go {
+            background: #007AFF;
+            color: #fff;
+        }
+        .notice-btn.go:hover { background: #0055CC; }
+
+        /* ===== 图片预览弹窗 ===== */
+        .image-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .image-overlay.active { display: flex; }
+        .image-card {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 90vw;
+            max-height: 90vh;
+            width: auto;
+            padding: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .image-card img {
+            max-width: 100%;
+            max-height: calc(90vh - 80px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 12px;
+            display: block;
+        }
+        .image-close {
+            align-self: flex-end;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #888;
+            cursor: pointer;
+            padding: 4px 8px;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .image-close:hover { color: #000; }
+
+        /* ===== 搜索无结果提示 ===== */
+        #search-no-result {
+            text-align: center;
+            padding: 20px 0;
+            color: #888;
+            font-size: 14px;
+            display: none;
+        }
+        #search-no-result .keyword {
+            color: #333;
+            font-weight: 600;
+        }
+        #search-no-result .clear-link {
+            color: #007AFF;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        #search-no-result .clear-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== 响应式 ===== */
+        @media(max-width:600px) {
+            .app-title { font-size: 24px; }
+            .ad-card { height: 176px; padding: 16px; }
+            .ad-title { font-size: 19px; }
+            .app-icon { width: 48px; height: 48px; font-size: 24px; }
+            .app-name { font-size: 14px; }
+            .app-rating-downloads { font-size: 11px; }
+            .detail-header .app-icon { width: 70px; height: 70px; font-size: 32px; }
+            .detail-header .app-name { font-size: 20px; }
+            .screenshot { width: 130px; height: 230px; }
+            .header-content { flex-wrap: wrap; }
+            .header-content .app-title { font-size: 22px; }
+            .sticky-title { font-size: 16px; }
+            .dev-rating-downloads { font-size: 12px; margin-left: 4px; }
+            .developer-name { font-size: 20px; }
+            .modal-card { max-height: 90vh; padding: 16px; }
+            .creator-avatar { width: 44px; height: 44px; font-size: 18px; }
+            .creator-name { font-size: 14px; }
+            .creator-desc { font-size: 12px; }
+            .collaborator-grid { grid-template-columns: 1fr; gap: 8px; padding: 12px; }
+            .collaborator-avatar { width: 32px; height: 32px; font-size: 14px; }
+            .collaborator-info { font-size: 12px; }
+            .alert-card { max-width: 300px; padding: 24px 20px 16px; }
+            .alert-icon { font-size: 36px; }
+            .image-card { padding: 12px; max-width: 95vw; }
+            .image-close { font-size: 24px; }
+            .image-card img { max-height: calc(90vh - 60px); }
+            .rank-tab { font-size: 13px; padding: 5px 14px; }
+            .app-update-time { font-size: 10px; }
+            .back-btn i { font-size: 16px; }
+            .community-notice-card { max-width: 320px; padding: 24px 16px 20px; }
+            .notice-btn { padding: 8px 16px; font-size: 14px; min-width: 60px; }
+            #search-no-result { font-size: 13px; padding: 16px 0; }
+        }
+
+        /* ==================== 毛玻璃 & 拟态 ==================== */
+        /* 关键前提：backdrop-filter 模糊的是背后像素，纯色底上看不出效果，所以先铺低饱和光斑 */
+        html { background: #f2f2f7; }
+        body { background: transparent; }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -15%;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(42% 36% at 16% 10%, rgba(0, 122, 255, 0.42), transparent 70%),
+                radial-gradient(38% 34% at 84% 20%, rgba(88, 86, 214, 0.36), transparent 72%),
+                radial-gradient(46% 40% at 70% 84%, rgba(90, 200, 250, 0.34), transparent 70%),
+                radial-gradient(34% 30% at 10% 76%, rgba(255, 149, 0, 0.22), transparent 70%),
+                radial-gradient(30% 26% at 50% 50%, rgba(255, 90, 190, 0.14), transparent 72%);
+            filter: blur(46px) saturate(140%);
+        }
+
+        /* 悬浮层：头部 */
+        .header {
+            background: rgba(255, 255, 255, 0.62);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.55);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 14px rgba(31, 38, 135, 0.07);
+        }
+        /* 悬浮层：底部导航（悬浮岛） */
+        .bottom-nav {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(220, 234, 255, 0.08) 55%, rgba(234, 224, 255, 0.10));
+            -webkit-backdrop-filter: blur(5px) saturate(185%) contrast(1.04);
+            backdrop-filter: blur(5px) saturate(185%) contrast(1.04);
+            border: 0.5px solid rgba(255, 255, 255, 0.38);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.20), 0 2px 12px rgba(80, 120, 200, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        /* 悬浮层：各类弹窗卡片 */
+        .modal-card, .alert-card, .community-notice-card, .image-card {
+            background: rgba(255, 255, 255, 0.72);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            backdrop-filter: blur(28px) saturate(180%);
+            border: 0.5px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 24px 64px rgba(31, 38, 135, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+        /* 悬浮层：轮播卡（无截图时的渐变兜底） */
+        .ad-card {
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.92), rgba(88, 86, 214, 0.88));
+            box-shadow: 0 12px 36px rgba(0, 90, 200, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+        }
+
+        /* 拟态：凸起（按钮 / 标签） */
+        .visit-btn.online, .rank-tab, .category-tab, .notice-btn.cancel {
+            background: #f0f0f5;
+            border: none;
+            box-shadow: 3px 3px 8px rgba(174, 174, 192, 0.42), -3px -3px 8px rgba(255, 255, 255, 0.92);
+        }
+        .visit-btn.online { color: #007AFF; }
+        .visit-btn.online:active, .rank-tab:active, .category-tab:active, .notice-btn.cancel:active {
+            box-shadow: inset 3px 3px 6px rgba(174, 174, 192, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.9);
+        }
+        .rank-tab.active, .category-tab.active {
+            background: #007AFF;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        /* 拟态：凹陷（搜索框） */
+        .search-bar {
+            background: #ebebf1;
+            box-shadow: inset 2px 2px 5px rgba(174, 174, 192, 0.42), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+        }
+        .search-bar:focus-within {
+            background: #fff;
+            box-shadow: inset 1px 1px 3px rgba(174, 174, 192, 0.3), 0 0 0 4px rgba(0, 122, 255, 0.16);
+        }
+
+        /* 更新日志版本标签 */
+        .update-ver-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .update-tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tag-major { background: linear-gradient(135deg, #007AFF, #5856D6); color: #fff; }
+        .tag-fix { background: rgba(52, 199, 89, 0.14); color: #248A3D; }
+        .tag-security { background: rgba(255, 59, 48, 0.13); color: #C4271D; }
+        .tag-default { background: rgba(142, 142, 147, 0.15); color: #636366; }
+
+        @media(prefers-reduced-motion: reduce) {
+            body::before { display: none; }
+        }
+
+
+        /* ==================== 图片骨架屏 ==================== */
+        @keyframes skeletonShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        /* 容器在图片加载期间显示流光骨架屏（覆盖原有灰底） */
+        .img-skeleton {
+            background-image: linear-gradient(100deg, #e0e0e8 25%, #f5f5fa 50%, #e0e0e8 75%) !important;
+            background-size: 200% 100% !important;
+            animation: skeletonShimmer 1.3s ease-in-out infinite;
+        }
+        /* 图片从透明淡入，避免"啪"地一下出现 */
+        img.img-fade {
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        img.img-fade.img-loaded {
+            opacity: 1;
+        }
+        @media(prefers-reduced-motion: reduce) {
+            .img-skeleton { animation: none; background: #e5e5ea !important; }
+            img.img-fade { transition: none; opacity: 1; }
+        }
+
+        /* ==================== 更新动态流 ==================== */
+        .update-stream {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stream-item {
+            display: flex;
+            gap: 14px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            backdrop-filter: blur(20px) saturate(160%);
+            border: 0.5px solid rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(31, 38, 135, 0.05);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .stream-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(31, 38, 135, 0.09);
+        }
+        .stream-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #e5e5ea;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .stream-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .stream-main { flex: 1; min-width: 0; }
+        .stream-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .stream-app {
+            font-size: 15px;
+            font-weight: 700;
+            color: #000;
+        }
+        .stream-ver {
+            font-size: 12px;
+            font-weight: 600;
+            color: #007AFF;
+        }
+        .stream-date {
+            font-size: 11px;
+            color: #aaa;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+        .stream-content {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+            white-space: pre-line;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .stream-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        /* ==================== 底部导航：滑动指示器 + 光斑 ==================== */
+        .bottom-nav-content {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            gap: 2px;
+            justify-content: space-between;
+            overflow: hidden;
+            border-radius: 28px;
+            isolation: isolate;
+        }
+        /* 跟随指针的径向光斑 */
+        .bottom-nav-content::before {
+            content: "";
+            position: absolute;
+            left: var(--glow-x, 50%);
+            top: var(--glow-y, 50%);
+            width: 130px;
+            height: 130px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 122, 255, 0.28), rgba(0, 122, 255, 0) 70%);
+            opacity: var(--glow-o, 0);
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* 滑动指示器胶囊 */
+        .nav-indicator {
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 0;
+            height: calc(100% - 16px);
+            border-radius: 999px;
+            background: rgba(0, 122, 255, 0.16);
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transform: translateX(0);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .nav-item {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            padding: 6px 4px;
+            gap: 3px;
+            border: none;
+            background: none;
+            font: inherit;
+            color: #6E6E73;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9);
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+        .nav-item svg {
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.95));
+        }
+        .nav-item svg { display: block; }
+        .nav-item .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            line-height: 1;
+        }
+        .nav-item.active { color: #007AFF; }
+        .nav-item.active .nav-label { font-weight: 600; }
+        .nav-item:active { transform: scale(0.94); }
+
+        @media(prefers-reduced-motion: reduce) {
+            .nav-indicator { transition: none; }
+            .bottom-nav-content::before { transition: none; }
+        }
+
+
+        /* ==================== 轮播广告 ==================== */
+        .ad-carousel {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+        .ad-track {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .ad-slide {
+            flex: 0 0 100%;
+            min-width: 100%;
+        }
+        .ad-slide .ad-card { margin-bottom: 0; }
+        .ad-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 0 2px;
+        }
+        .ad-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(0, 122, 255, 0.25);
+            cursor: pointer;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        .ad-dot.active {
+            width: 18px;
+            border-radius: 3px;
+            background: #007AFF;
+        }
+
+        /* ==================== 分享 ==================== */
+        .share-icon-btn {
+            background: none;
+            border: none;
+            color: #007AFF;
+            font-size: 17px;
+            cursor: pointer;
+            padding: 4px 8px;
+            flex-shrink: 0;
+            display: none;
+        }
+        .share-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .share-overlay.active { display: flex; }
+        .share-card {
+            background: rgba(255, 255, 255, 0.85);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            backdrop-filter: blur(28px) saturate(180%);
+            border: 0.5px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            max-width: 340px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 24px 64px rgba(31, 38, 135, 0.22);
+            text-align: center;
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .share-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .share-qr {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 12px;
+            background: #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+        .share-qr img { width: 100%; height: 100%; object-fit: contain; }
+        .share-url {
+            font-size: 12px;
+            color: #888;
+            word-break: break-all;
+            margin-bottom: 16px;
+            line-height: 1.5;
+            max-height: 40px;
+            overflow: hidden;
+        }
+        .share-btns {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .share-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f0f0f5;
+            color: #333;
+            box-shadow: 2px 2px 6px rgba(174, 174, 192, 0.35), -2px -2px 6px rgba(255, 255, 255, 0.9);
+        }
+        .share-btn:active { box-shadow: inset 2px 2px 5px rgba(174, 174, 192, 0.4); }
+        .share-btn.primary {
+            background: #007AFF;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(0, 122, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 首页 ==================== -->
+    <div class="page active" id="page-home">
+        <div class="header">
+            <div class="header-content">
+                <h1 class="app-title">七七软件商城</h1>
+                <div class="search-bar">
+                    <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input class="search-input" placeholder="搜索应用" id="search-home" />
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <h2 class="section-title">今日推荐</h2>
+            <div class="ad-carousel" id="adCarousel">
+                <div class="ad-track" id="adTrack"></div>
+                <div class="ad-dots" id="adDots"></div>
+            </div>
+            <h2 class="section-title">榜单</h2>
+            <div class="rank-tabs">
+                <span class="rank-tab active" data-mode="update" onclick="switchRankMode('update', this)"><i class="fa-solid fa-rotate"></i> 更新榜</span>
+                <span class="rank-tab" data-mode="hot" onclick="switchRankMode('hot', this)"><i class="fa-solid fa-fire"></i> 热门榜</span>
+            </div>
+            <div class="app-list" id="home-app-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 应用列表页 ==================== -->
+    <div class="page" id="page-apps">
+        <div class="header">
+            <div class="header-content">
+                <h1 class="app-title">应用</h1>
+                <div class="search-bar">
+                    <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input class="search-input" placeholder="搜索应用" id="search-apps" />
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="category-tabs">
+                <div class="category-tab active" onclick="filterCategory('all',this)">全部</div>
+                <div class="category-tab" onclick="filterCategory('tools',this)">工具</div>
+                <div class="category-tab" onclick="filterCategory('reading',this)">阅读</div>
+                <div class="category-tab" onclick="filterCategory('education',this)">教育</div>
+                <div class="category-tab" onclick="filterCategory('game',this)">游戏</div>
+                <div class="category-tab" onclick="filterCategory('me',this)">个人</div>
+                <div class="category-tab" onclick="filterCategory('online',this)">已上线</div>
+            </div>
+            <div class="app-list" id="all-apps-list"></div>
+            <!-- 搜索无结果提示 -->
+            <div id="search-no-result">
+                暂时没有关于“<span class="keyword" id="search-keyword-display"></span>”的软件<br>
+                <span class="clear-link" onclick="clearSearch()">全部软件</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 应用详情页 ==================== -->
+    <div class="page" id="page-app-detail">
+        <div class="header">
+            <div class="header-content">
+                <div class="back-btn" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i> 返回</div>
+                <span class="sticky-title" id="sticky-title">应用名称</span>
+                <button class="share-icon-btn" id="detail-share-btn" title="分享"><i class="fa-solid fa-arrow-up-from-bracket"></i></button>
+                <button class="visit-btn online sticky-visit-btn" id="sticky-visit-btn">访问</button>
+            </div>
+        </div>
+        <div class="container">
+            <div class="detail-header" id="detail-header">
+                <div class="app-icon" id="detail-icon"><img src="" alt="应用图标" /></div>
+                <div class="app-info">
+                    <div class="app-name-row">
+                        <span class="app-name" id="detail-name">应用名称</span>
+                    </div>
+                    <div class="detail-author-row" id="detail-developer">开发者</div>
+                </div>
+                <button class="visit-btn online" id="detail-btn">访问</button>
+            </div>
+            <div class="detail-stats">
+                <div class="stat-item"><div class="stat-value" id="detail-rank">#1</div><div class="stat-label" id="detail-rank-label">更新榜</div></div>
+                <div class="stat-item"><div class="stat-value" id="detail-rating">4.9</div><div class="stat-label">评分</div></div>
+                <div class="stat-item"><div class="stat-value" id="detail-version">1.0.0</div><div class="stat-label">版本</div></div>
+                <div class="stat-item"><div class="stat-value">12+</div><div class="stat-label">年龄</div></div>
+            </div>
+
+            <h3 class="detail-section-title" id="preview-title">预览</h3>
+            <div id="status-banner" style="display:none; padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px; line-height:1.5; align-items:center; gap:10px;">
+                <span id="status-banner-icon" style="font-size:18px;"></span>
+                <span id="status-banner-text" style="flex:1;"></span>
+            </div>
+            <div class="screenshots" id="screenshots-container"></div>
+
+            <h3 class="detail-section-title">应用介绍</h3>
+            <p class="detail-description" id="detail-description"></p>
+            <h3 class="detail-section-title">更新日志</h3>
+            <div class="update-log" id="detail-update-log"></div>
+            <button class="visit-btn online" id="show-all-updates-btn" style="margin-top:12px; width:100%;">查看全部更新日志</button>
+
+            <h3 class="detail-section-title">开发商</h3>
+            <div class="developer-card" id="detail-dev-card" onclick="goToDeveloper('sevenqi')">
+                <div class="dev-avatar" id="detail-dev-avatar"><img src="" alt="开发商头像" /></div>
+                <div class="dev-info">
+                    <div class="dev-name-row">
+                        <span class="dev-name" id="detail-dev-name">开发者名称</span>
+                        <span class="verified-badge badge-gold" id="detail-dev-badge" title="网站站主专属"><i class="fa-solid fa-check"></i></span>
+                    </div>
+                    <div class="dev-desc" id="detail-dev-desc">开发者简介</div>
+                </div>
+                <div class="dev-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+            </div>
+
+            <div id="collaborator-section" style="display:none;">
+                <h3 class="detail-section-title">协助开发</h3>
+                <div class="collaborator-grid" id="collaborator-grid"></div>
+            </div>
+
+            <h3 class="detail-section-title">信息</h3>
+            <div class="info-list">
+                <div class="info-item"><span class="info-label">大小</span><span class="info-value">2.3 MB</span></div>
+                <div class="info-item"><span class="info-label">类别</span><span class="info-value" id="detail-category">工具</span></div>
+                <div class="info-item"><span class="info-label">版本</span><span class="info-value" id="detail-info-version">1.0.0</span></div>
+                <div class="info-item"><span class="info-label">兼容性</span><span class="info-value">所有设备</span></div>
+                <div class="info-item"><span class="info-label">状态</span><span class="info-value" id="detail-status-text">已上线</span></div>
+                <div class="info-item"><span class="info-label">语言</span><span class="info-value">简体中文</span></div>
+            </div>
+
+            <div id="related-section" style="display:none;">
+                <h3 class="detail-section-title">同类应用</h3>
+                <div class="app-list" id="related-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 开发者页面 ==================== -->
+    <div class="page" id="page-developer">
+        <div class="header">
+            <div class="header-content">
+                <div class="back-btn" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i> 返回</div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="developer-header">
+                <div class="developer-avatar" id="dev-avatar"><img src="" alt="开发者头像" /></div>
+                <div class="developer-name-row">
+                    <span class="developer-name" id="dev-name">开发者名称</span>
+                    <span class="verified-badge badge-gold" id="dev-badge" title="网站站主专属"><i class="fa-solid fa-check"></i></span>
+                    <span class="dev-rating-downloads" id="dev-rating-downloads"></span>
+                </div>
+                <div class="developer-desc" id="dev-desc">开发者简介</div>
+            </div>
+            <div class="developer-stats">
+                <div class="stat-item"><div class="stat-value" id="dev-app-count">0</div><div class="stat-label">总应用数</div></div>
+            </div>
+
+            <h3 class="detail-section-title" id="dev-owned-title">开发者的应用</h3>
+            <div class="app-list developer-apps" id="dev-owned-apps"></div>
+
+            <h3 class="detail-section-title" id="dev-assist-title" style="display:none;">协助开发</h3>
+            <div class="app-list developer-apps" id="dev-assist-apps" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 社区页面（保留但不再切换） ==================== -->
+    <div class="page" id="page-community">
+        <div class="header">
+            <div class="header-content">
+                <h1 class="app-title">社区</h1>
+                <div class="search-bar">
+                    <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input class="search-input" placeholder="搜索应用" id="search-community" />
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="community-tabs">
+                <div class="community-tab active" onclick="switchCommunityTab('all',this)">全部</div>
+                <div class="community-tab" onclick="switchCommunityTab('official',this)">官方公告</div>
+                <div class="community-tab" onclick="switchCommunityTab('developer',this)">开发者</div>
+            </div>
+            <div class="post-list" id="post-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 更新动态 ==================== -->
+    <div class="page" id="page-updates">
+        <div class="header">
+            <div class="header-content">
+                <h1 class="app-title">更新动态</h1>
+            </div>
+        </div>
+        <div class="container">
+            <div class="update-stream" id="updates-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 创作者 ==================== -->
+    <div class="page" id="page-mine">
+        <div class="header">
+            <div class="header-content">
+                <h1 class="app-title">创作者</h1>
+            </div>
+        </div>
+        <div class="container">
+            <h2 class="section-title">网站所有开发者</h2>
+            <div class="creator-list" id="creator-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 底部导航 ==================== -->
+    <div class="bottom-nav" id="bottomNav">
+        <div class="bottom-nav-content" id="navContent">
+            <span class="nav-indicator" id="navIndicator"></span>
+            <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>
+                <span class="nav-label">首页</span>
+            </button>
+            <button class="nav-item" data-tab="apps" onclick="switchTab('apps')">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"></rect><rect x="14" y="3" width="7" height="7" rx="1.6"></rect><rect x="3" y="14" width="7" height="7" rx="1.6"></rect><rect x="14" y="14" width="7" height="7" rx="1.6"></rect></svg>
+                <span class="nav-label">应用</span>
+            </button>
+            <button class="nav-item" data-tab="updates" onclick="switchTab('updates')">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg>
+                <span class="nav-label">动态</span>
+            </button>
+            <button class="nav-item" data-tab="mine" onclick="switchTab('mine')">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+                <span class="nav-label">创作者</span>
+            </button>
+            <button class="nav-item" data-tab="community" onclick="showCommunityNotice()">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>
+                <span class="nav-label">社区</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 模态框 ==================== -->
+    <div class="modal-overlay" id="update-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>全部更新日志</h3>
+                <button class="modal-close" id="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modal-update-list"></div>
+        </div>
+    </div>
+
+    <div class="alert-overlay" id="alert-overlay">
+        <div class="alert-card">
+            <span class="alert-icon"><i class="fa-regular fa-circle-check"></i></span>
+            <div class="alert-title">提示</div>
+            <div class="alert-message" id="alert-message">该应用暂无外部链接</div>
+            <button class="alert-btn" id="alert-btn">我知道了</button>
+        </div>
+    </div>
+
+    <!-- ===== 社区独立提示弹窗 ===== -->
+    <div class="community-notice-overlay" id="community-notice">
+        <div class="community-notice-card">
+            <span class="notice-icon"><i class="fa-regular fa-comment-dots"></i></span>
+            <div class="notice-title">社区功能已迁移</div>
+            <div class="notice-message">
+                由于业务调整，原「社区」板块已独立为单独的网站 —— <strong>Seven戚的频道</strong>。<br /><br />
+                您可以在新网站自由发帖，或反馈使用过程中遇到的任何问题，我们会在那里持续与您互动。
+            </div>
+            <div class="notice-btn-group">
+                <button class="notice-btn cancel" onclick="closeCommunityNotice()">稍后</button>
+                <button class="notice-btn go" onclick="goToCommunitySite()">前往</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 分享弹窗 ===== -->
+    <div class="share-overlay" id="share-overlay" onclick="if(event.target===this)closeShare()">
+        <div class="share-card">
+            <div class="share-title">分享应用</div>
+            <div class="share-qr"><img id="share-qr-img" src="" alt="二维码" onerror="this.style.display='none'"/></div>
+            <div class="share-url" id="share-url"></div>
+            <div class="share-btns">
+                <button class="share-btn primary" id="share-native-btn">系统分享</button>
+                <button class="share-btn" id="share-copy-btn">复制链接</button>
+                <button class="share-btn" onclick="closeShare()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-overlay" id="image-overlay" onclick="closeImagePreview()">
+        <div class="image-card" onclick="event.stopPropagation();">
+            <button class="image-close" onclick="closeImagePreview()"><i class="fa-solid fa-xmark"></i></button>
+            <img id="preview-image" src="" alt="图片预览" />
+        </div>
+    </div>
+
+    <!-- ===== 引用数据文件（软件.js） ===== -->
+    <script src="软件.js">
+    </script>
+
+    <!-- ===== 交互逻辑 ===== -->
+    <script>
+        (function() {
+            // ---------- 确保数据已加载 ----------
+            if (typeof APPS === 'undefined' || typeof DEVELOPERS === 'undefined' || typeof POSTS === 'undefined') {
+                console.error('数据文件 软件.js 未正确加载，请检查文件是否存在以及第一行是否有非法字符（如 ?）');
+                return;
+            }
+
+            // ---------- 页面状态 ----------
+            let currentPage = 'home';
+            let homeSortMode = 'update';
+            // 记录滚动位置，返回列表时恢复
+            const scrollMemory = {};
+
+            // ---------- 工具函数 ----------
+            function getAppById(id) { return APPS[id]; }
+            function getDeveloperById(id) { return DEVELOPERS[id]; }
+            function getAllApps() { return Object.values(APPS); }
+
+            // 可进入榜单/列表的状态：已上线 + 部署被封
+            function isListable(app) { return app.status === 'online' || app.status === 'blocked'; }
+
+            // 统一渲染访问按钮（部署被封 = 灰色按钮）
+            function renderVisitBtn(app) {
+                const cls = app.status === 'online' ? 'online'
+                    : (app.status === 'beta' ? 'beta'
+                    : (app.status === 'blocked' ? 'blocked' : 'error'));
+                const text = app.status === 'blocked' ? '访问'
+                    : (app.actionText || (app.status === 'online' ? '访问' : (app.status === 'beta' ? '内测' : '下架')));
+                return `<button class="visit-btn ${cls}" onclick="event.stopPropagation();visitApp('${app.id}')">${text}</button>`;
+            }
+
+            // 按钮下方的小字提醒
+            function renderBlockedHint(app) {
+                return app.status === 'blocked'
+                    ? `<div class="app-warn-text"><i class="fa-solid fa-triangle-exclamation"></i> 部署平台被封禁，暂不可访问</div>`
+                    : '';
+            }
+
+            function getLatestUpdateDate(app) {
+                if (!app.updates || app.updates.length === 0) return null;
+                let latest = null;
+                for (const update of app.updates) {
+                    if (update.date) {
+                        if (!latest || update.date > latest) {
+                            latest = update.date;
+                        }
+                    }
+                }
+                return latest;
+            }
+
+            function formatUpdateDate(dateStr) {
+                if (!dateStr) return '';
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                    return dateStr;
+                }
+                return dateStr;
+            }
+
+            // 最新一条更新（按日期取最大，不依赖书写顺序）
+            function getLatestUpdate(app) {
+                if (!app.updates || !app.updates.length) return null;
+                let latest = null;
+                for (const u of app.updates) {
+                    if (!u.date) continue;
+                    if (!latest || u.date > latest.date) latest = u;
+                }
+                return latest;
+            }
+
+            // 版本号唯一真相源：最新更新日志
+            function getDisplayVersion(app) {
+                const u = getLatestUpdate(app);
+                const raw = (u && u.version) || app.version || '';
+                return raw.replace(/^v/i, '').replace(/[（(][^）)]*[）)]/g, '').trim() || '—';
+            }
+
+            function getUpdateTagClass(tag) {
+                if (!tag) return '';
+                if (/大版本|重大/.test(tag)) return 'tag-major';
+                if (/安全/.test(tag)) return 'tag-security';
+                if (/修复|补丁|bug/i.test(tag)) return 'tag-fix';
+                return 'tag-default';
+            }
+
+            // 版本号 + 可选椭圆标签
+            function renderUpdateHead(u) {
+                const tag = u.tag ? `<span class="update-tag ${getUpdateTagClass(u.tag)}">${u.tag}</span>` : '';
+                return `<div class="update-ver-row"><span>${u.version}</span>${tag}</div>`;
+            }
+
+            // 近三天用口语，更早直接显示真实日期
+            function timeAgo(dateStr) {
+                if (!dateStr) return '';
+                const d = new Date(dateStr.replace(' ', 'T'));
+                if (isNaN(d.getTime())) return dateStr;
+                const days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+                if (days <= 0) return '刚刚';
+                if (days === 1) return '昨天';
+                if (days === 2) return '前天';
+                return dateStr;
+            }
+
+            // ---------- 底部导航指示器 ----------
+            function moveNavIndicator(animate) {
+                const content = document.getElementById('navContent');
+                const ind = document.getElementById('navIndicator');
+                if (!content || !ind) return;
+                const active = content.querySelector('.nav-item.active');
+                if (!active) return;
+                const cRect = content.getBoundingClientRect();
+                const aRect = active.getBoundingClientRect();
+                // 胶囊只包住图标与文字，左右各收进 22%，居中于当前 tab
+                const inset = Math.min(aRect.width * 0.22, 26);
+                const targetX = aRect.left - cRect.left + inset;
+                const targetW = aRect.width - inset * 2;
+
+                if (animate === false) {
+                    if (ind._anim) { ind._anim.cancel(); ind._anim = null; }
+                    ind.style.width = targetW + 'px';
+                    ind.style.transform = 'translateX(' + targetX + 'px)';
+                    return;
+                }
+                // 尊重系统"减少动态效果"设置
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    if (ind._anim) { ind._anim.cancel(); ind._anim = null; }
+                    ind.style.width = targetW + 'px';
+                    ind.style.transform = 'translateX(' + targetX + 'px)';
+                    return;
+                }
+                // 用 Web Animations API，避免 CSS transition 在本环境下的合成层问题
+                const fromX = ind.getBoundingClientRect().left - cRect.left;
+                const fromW = ind.getBoundingClientRect().width || targetW;
+                if (ind._anim) ind._anim.cancel();
+                ind._anim = ind.animate(
+                    [
+                        { transform: 'translateX(' + fromX + 'px)', width: fromW + 'px' },
+                        { transform: 'translateX(' + targetX + 'px)', width: targetW + 'px' }
+                    ],
+                    { duration: 380, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)', fill: 'forwards' }
+                );
+                ind.style.width = targetW + 'px';
+                ind.style.transform = 'translateX(' + targetX + 'px)';
+            }
+
+            function initNavGlow() {
+                const content = document.getElementById('navContent');
+                if (!content) return;
+                content.addEventListener('pointermove', (e) => {
+                    const rect = content.getBoundingClientRect();
+                    content.style.setProperty('--glow-x', (e.clientX - rect.left) + 'px');
+                    content.style.setProperty('--glow-y', (e.clientY - rect.top) + 'px');
+                    content.style.setProperty('--glow-o', '1');
+                });
+                content.addEventListener('pointerleave', () => {
+                    content.style.setProperty('--glow-o', '0');
+                });
+            }
+
+            // ---------- 图片骨架屏 ----------
+            function attachSkeleton(img) {
+                const holder = img.parentElement;
+                if (!holder) return;
+                // 已加载完成（缓存命中）则直接显示，不闪骨架屏
+                if (img.complete && img.naturalWidth > 0) {
+                    img.classList.add('img-fade', 'img-loaded');
+                    return;
+                }
+                img.classList.add('img-fade');
+                holder.classList.add('img-skeleton');
+                const done = () => {
+                    holder.classList.remove('img-skeleton');
+                    img.classList.add('img-loaded');
+                };
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', () => {
+                    holder.classList.remove('img-skeleton');
+                    img.classList.add('img-loaded');
+                    img.style.opacity = '0';
+                }, { once: true });
+                // 兜底：图片长时间无响应（如 DNS 卡死）也停止骨架屏，避免永远流光
+                setTimeout(() => {
+                    if (holder.classList.contains('img-skeleton')) {
+                        holder.classList.remove('img-skeleton');
+                        img.classList.add('img-loaded');
+                        if (!img.naturalWidth) img.style.opacity = '0';
+                    }
+                }, 10000);
+            }
+
+            // 扫描容器内所有图片并挂载骨架屏
+            function initSkeletons(root) {
+                (root || document).querySelectorAll('img:not([data-sk])').forEach(img => {
+                    img.dataset.sk = '1';
+                    attachSkeleton(img);
+                });
+            }
+
+            // ---------- 轮播广告（真实数据驱动） ----------
+            const VIEW_HISTORY_KEY = 'qq_shop_view_history';
+            let adIndex = 0;
+            let adTimer = null;
+            let adList = [];
+
+            // 记录浏览历史，供"猜你喜欢"使用
+            function recordAppView(appId) {
+                try {
+                    let arr = JSON.parse(localStorage.getItem(VIEW_HISTORY_KEY) || '[]');
+                    if (!Array.isArray(arr)) arr = [];
+                    arr = arr.filter(id => id !== appId);
+                    arr.unshift(appId);
+                    localStorage.setItem(VIEW_HISTORY_KEY, JSON.stringify(arr.slice(0, 30)));
+                } catch (e) {}
+            }
+
+            function getViewHistory() {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(VIEW_HISTORY_KEY) || '[]');
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) { return []; }
+            }
+
+            // 构造固定的 4 张卡：更新榜首 / 热门榜首 / 最新上市 / 猜你喜欢
+            function buildAdList() {
+                const online = getAllApps().filter(isListable);
+                const used = new Set();
+                const list = [];
+
+                // 1. 更新榜首
+                const byUpdate = sortAppsByMode(online, 'update');
+                if (byUpdate[0]) {
+                    list.push({ app: byUpdate[0], badge: '更新榜首' });
+                    used.add(byUpdate[0].id);
+                }
+
+                // 2. 热门榜首
+                const byHot = sortAppsByMode(online, 'hot');
+                const hotApp = byHot.find(a => !used.has(a.id));
+                if (hotApp) {
+                    list.push({ app: hotApp, badge: '热门榜首' });
+                    used.add(hotApp.id);
+                }
+
+                // 3. 最新上市：取 updates 中最早日期（首发）最晚的应用
+                const launch = online
+                    .map(a => {
+                        const dates = (a.updates || []).map(u => u.date).filter(Boolean).sort();
+                        return { app: a, date: dates[0] || '' };
+                    })
+                    .filter(x => x.date && !used.has(x.app.id));
+                launch.sort((a, b) => b.date.localeCompare(a.date));
+                if (launch[0]) {
+                    list.push({ app: launch[0].app, badge: '最新上市' });
+                    used.add(launch[0].app.id);
+                }
+
+                // 4. 猜你喜欢：按浏览历史里出现最多的分类推荐
+                const history = getViewHistory();
+                const catCount = {};
+                history.forEach(id => {
+                    const a = getAppById(id);
+                    if (a && a.category) catCount[a.category] = (catCount[a.category] || 0) + 1;
+                });
+                let guess = null;
+                const preferredCat = Object.keys(catCount).sort((a, b) => catCount[b] - catCount[a])[0];
+                if (preferredCat) {
+                    guess = online
+                        .filter(a => !used.has(a.id) && a.category === preferredCat)
+                        .sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+                }
+                if (!guess) {
+                    guess = online
+                        .filter(a => !used.has(a.id))
+                        .sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+                }
+                if (guess) {
+                    list.push({ app: guess, badge: '猜你喜欢' });
+                    used.add(guess.id);
+                }
+
+                return list;
+            }
+
+            function renderAds() {
+                const track = document.getElementById('adTrack');
+                const dots = document.getElementById('adDots');
+                if (!track || !dots) return;
+
+                adList = buildAdList();
+                if (!adList.length) return;
+
+                track.innerHTML = adList.map(item => {
+                    const app = item.app;
+                    const bgImg = (app.screenshots && app.screenshots[0]) || app.iconUrl || '';
+                    return `<div class="ad-slide" onclick="goToAppDetail('${app.id}')">
+                        <div class="ad-card">
+                            ${bgImg ? `<img class="ad-bg" src="${bgImg}" alt="" onerror="this.remove()"/>` : ''}
+                            <div class="ad-shade"></div>
+                            <div class="ad-content">
+                                <span class="ad-badge">${item.badge}</span>
+                                <h3 class="ad-title">${app.name}</h3>
+                                <p class="ad-desc">${app.shortDesc || ''}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                dots.innerHTML = adList.map((_, i) =>
+                    `<span class="ad-dot${i === 0 ? ' active' : ''}" data-i="${i}"></span>`
+                ).join('');
+                dots.querySelectorAll('.ad-dot').forEach(d => {
+                    d.onclick = (e) => { e.stopPropagation(); goAd(+d.dataset.i); };
+                });
+
+                adIndex = 0;
+                updateAdPosition();
+                startAdTimer();
+
+                const carousel = document.getElementById('adCarousel');
+                if (carousel && !carousel.dataset.bound) {
+                    carousel.dataset.bound = '1';
+                    carousel.addEventListener('pointerenter', stopAdTimer);
+                    carousel.addEventListener('pointerleave', startAdTimer);
+                }
+            }
+
+            function updateAdPosition() {
+                const track = document.getElementById('adTrack');
+                const dots = document.getElementById('adDots');
+                if (!track) return;
+                track.style.transform = 'translateX(-' + (adIndex * 100) + '%)';
+                if (dots) {
+                    dots.querySelectorAll('.ad-dot').forEach((d, i) => d.classList.toggle('active', i === adIndex));
+                }
+            }
+
+            window.goAd = function(i) {
+                adIndex = i;
+                updateAdPosition();
+                startAdTimer();
+            };
+
+            function startAdTimer() {
+                stopAdTimer();
+                if (adList.length <= 1) return;
+                adTimer = setInterval(() => {
+                    adIndex = (adIndex + 1) % adList.length;
+                    updateAdPosition();
+                }, 5000);
+            }
+            function stopAdTimer() {
+                if (adTimer) { clearInterval(adTimer); adTimer = null; }
+            }
+
+            // ---------- 分享 ----------
+            function buildShareUrl(appId) {
+                const base = location.href.split('#')[0];
+                return base + '#/app/' + appId;
+            }
+
+            window.openShare = async function(appId) {
+                const app = getAppById(appId);
+                if (!app) return;
+                const url = buildShareUrl(appId);
+                const title = app.name + ' v' + getDisplayVersion(app);
+                const text = app.shortDesc || app.name;
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title, text, url });
+                        return;
+                    } catch (e) {
+                        if (e && e.name === 'AbortError') return;
+                    }
+                }
+                showShareDialog(app, url, title, text);
+            };
+
+            function showShareDialog(app, url, title, text) {
+                const overlay = document.getElementById('share-overlay');
+                const urlEl = document.getElementById('share-url');
+                const qrImg = document.getElementById('share-qr-img');
+                const nativeBtn = document.getElementById('share-native-btn');
+                const copyBtn = document.getElementById('share-copy-btn');
+
+                urlEl.textContent = url;
+                qrImg.style.display = '';
+                qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url);
+
+                nativeBtn.style.display = navigator.share ? '' : 'none';
+                nativeBtn.onclick = async () => {
+                    try { await navigator.share({ title, text, url }); closeShare(); } catch (e) {}
+                };
+                copyBtn.onclick = async () => {
+                    const ok = await copyText(url);
+                    showAlert(ok ? '链接已复制到剪贴板' : '复制失败，请手动选择链接复制');
+                };
+                overlay.classList.add('active');
+            }
+
+            window.closeShare = function() {
+                document.getElementById('share-overlay').classList.remove('active');
+            };
+
+            async function copyText(str) {
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(str);
+                        return true;
+                    }
+                } catch (e) {}
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = str;
+                    ta.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    return ok;
+                } catch (e) { return false; }
+            }
+
+            // 排名是计算结果，不是数据
+            function sortAppsByMode(apps, mode) {
+                const list = apps.slice();
+                if (mode === 'hot') {
+                    list.sort((a, b) => (b.rating - a.rating) || ((b.views || 0) - (a.views || 0)));
+                } else {
+                    list.sort((a, b) => {
+                        const da = getLatestUpdateDate(a) || '';
+                        const db = getLatestUpdateDate(b) || '';
+                        if (da === db) return b.rating - a.rating;
+                        return db.localeCompare(da);
+                    });
+                }
+                return list;
+            }
+
+            function getAppRank(appId) {
+                const label = homeSortMode === 'hot' ? '热门榜' : '更新榜';
+                const list = sortAppsByMode(getAllApps().filter(isListable), homeSortMode);
+                const idx = list.findIndex(a => a.id === appId);
+                return { rank: idx >= 0 ? idx + 1 : '—', label };
+            }
+
+            function getDeveloperApps(devId) {
+                const apps = getAllApps();
+                const owned = apps.filter(app => app.developerId === devId);
+                const assist = apps.filter(app => app.collaborators && app.collaborators.some(c => c.id === devId));
+                return { owned, assist };
+            }
+
+            // ---------- 搜索过滤逻辑 ----------
+            function filterAppList(keyword) {
+                const container = document.getElementById('all-apps-list');
+                if (!container) return;
+                const items = container.querySelectorAll('.app-list-item');
+                let visibleCount = 0;
+                const rawKeyword = keyword.trim();
+                // 多关键词：空格分隔，需全部命中；匹配名称 + 简介 + 开发者
+                const terms = rawKeyword.toLowerCase().split(/[\s]+/).filter(Boolean);
+                items.forEach(item => {
+                    const name = item.querySelector('.app-name')?.textContent?.toLowerCase() || '';
+                    const desc = item.querySelector('.app-desc')?.textContent?.toLowerCase() || '';
+                    const author = item.querySelector('.app-author-name')?.textContent?.toLowerCase() || '';
+                    const hay = name + ' ' + desc + ' ' + author;
+                    const match = terms.length === 0 || terms.every(t => hay.includes(t));
+                    item.style.display = match ? '' : 'none';
+                    if (match) visibleCount++;
+                });
+
+                const noResult = document.getElementById('search-no-result');
+                if (rawKeyword && visibleCount === 0) {
+                    noResult.style.display = 'block';
+                    document.getElementById('search-keyword-display').textContent = rawKeyword;
+                } else {
+                    noResult.style.display = 'none';
+                }
+            }
+
+            // ---------- 清除搜索 ----------
+            window.clearSearch = function() {
+                const homeSearch = document.getElementById('search-home');
+                const appsSearch = document.getElementById('search-apps');
+                if (homeSearch) homeSearch.value = '';
+                if (appsSearch) appsSearch.value = '';
+                filterAppList('');
+            };
+
+            // ---------- 页面切换 ----------
+            function showPage(pageId) {
+                if (pageId === 'community') {
+                    showCommunityNotice();
+                    return;
+                }
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const target = document.getElementById('page-' + pageId);
+                if (target) target.classList.add('active');
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.toggle('active', item.dataset.tab === pageId);
+                    if (item.dataset.tab === pageId) item.setAttribute('aria-current', 'page');
+                    else item.removeAttribute('aria-current');
+                });
+                moveNavIndicator();
+                // 离开当前页前记录滚动位置
+                if (currentPage && currentPage !== pageId) {
+                    scrollMemory[currentPage] = window.scrollY;
+                }
+                const bottomNav = document.getElementById('bottomNav');
+                if (pageId === 'app-detail' || pageId === 'developer') {
+                    bottomNav.classList.add('hidden');
+                } else {
+                    bottomNav.classList.remove('hidden');
+                }
+                const shareBtn = document.getElementById('detail-share-btn');
+                if (shareBtn && pageId !== 'app-detail') shareBtn.style.display = 'none';
+                currentPage = pageId;
+                // 详情/开发者页从顶部开始；列表页恢复之前的滚动位置
+                if (pageId === 'app-detail' || pageId === 'developer') {
+                    window.scrollTo(0, 0);
+                } else {
+                    window.scrollTo(0, scrollMemory[pageId] || 0);
+                }
+            }
+
+            window.switchTab = function(tab) {
+                if (tab === 'community') {
+                    showCommunityNotice();
+                    return;
+                }
+                location.hash = '#/' + tab;
+            };
+
+            window.goBack = function() {
+                if (history.length > 1) {
+                    history.back();
+                } else {
+                    location.hash = '#/home';
+                }
+            };
+
+            // ---------- 社区独立弹窗 ----------
+            window.showCommunityNotice = function() {
+                document.getElementById('community-notice').classList.add('active');
+            };
+            window.closeCommunityNotice = function() {
+                document.getElementById('community-notice').classList.remove('active');
+            };
+            window.goToCommunitySite = function() {
+                window.open('https://liuyanban.de5.net/', '_blank');
+                closeCommunityNotice();
+            };
+            document.getElementById('community-notice').addEventListener('click', function(e) {
+                if (e.target === this) closeCommunityNotice();
+            });
+
+            // ---------- 榜单切换 ----------
+            window.switchRankMode = function(mode, el) {
+                homeSortMode = mode;
+                document.querySelectorAll('.rank-tab').forEach(tab => tab.classList.remove('active'));
+                if (el) el.classList.add('active');
+                renderHome();
+                if (currentPage === 'app-detail') {
+                    const detailName = document.getElementById('detail-name');
+                    const appId = detailName && detailName.dataset.appId;
+                    if (appId) {
+                        const info = getAppRank(appId);
+                        document.getElementById('detail-rank').textContent = info.rank === '—' ? '—' : '#' + info.rank;
+                        document.getElementById('detail-rank-label').textContent = info.label;
+                    }
+                }
+            };
+
+            // ---------- 渲染首页 ----------
+            function renderHome() {
+                const container = document.getElementById('home-app-list');
+                const apps = sortAppsByMode(
+                    getAllApps().filter(isListable),
+                    homeSortMode
+                );
+
+                container.innerHTML = apps.map((app, index) => {
+                    const rankClass = index === 0 ? 'top-1' : index === 1 ? 'top-2' : index === 2 ? 'top-3' : '';
+                    const latestDate = getLatestUpdateDate(app);
+                    const updateDisplay = latestDate ? `更新于 ${timeAgo(latestDate)}` : '';
+                    return `
+                            <div class="app-list-item" onclick="goToAppDetail('${app.id}')">
+                                <div class="rank-number ${rankClass}">${index + 1}</div>
+                                <div class="app-icon"><img src="${app.iconUrl}" alt="${app.name}" onerror="this.style.display='none'"/></div>
+                                <div class="app-info">
+                                    <div class="app-name-row">
+                                        <span class="app-name">${app.name}</span>
+                                        <span class="app-rating-downloads"><i class="fa-solid fa-star"></i> ${app.rating}</span>
+                                    </div>
+                                    <div class="app-author-row">
+                                        <span class="app-author-name" onclick="event.stopPropagation();goToDeveloper('${app.developerId}')">${app.developer}</span>
+                                    </div>
+                                    <div class="app-desc">${app.shortDesc}</div>
+                                    ${updateDisplay ? `<div class="app-update-time"><i class="fa-solid fa-rotate"></i> <span class="update-date">${updateDisplay}</span></div>` : ''}
+                                    ${renderBlockedHint(app)}
+                                </div>
+                                ${renderVisitBtn(app)}
+                            </div>
+                        `;
+                }).join('');
+                initSkeletons(container);
+            }
+
+            // ---------- 应用列表（分类） ----------
+            let currentCategory = 'all';
+            window.filterCategory = function(category, el) {
+                currentCategory = category;
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                if (el) el.classList.add('active');
+                renderApps(category);
+            };
+
+            function renderApps(category) {
+                const container = document.getElementById('all-apps-list');
+                let apps = getAllApps();
+                if (category === 'online') {
+                    apps = apps.filter(isListable);
+                } else if (category !== 'all') {
+                    apps = apps.filter(a => a.category === category || a.categoryName === category);
+                }
+                apps.sort((a, b) => {
+                    const da = getLatestUpdateDate(a) || '';
+                    const db = getLatestUpdateDate(b) || '';
+                    if (da !== db) return db.localeCompare(da);
+                    return b.rating - a.rating;
+                });
+                container.innerHTML = apps.map(app => {
+                    const latestDate = getLatestUpdateDate(app);
+                    const updateDisplay = latestDate ? `更新于 ${timeAgo(latestDate)}` : '';
+                    return `
+                            <div class="app-list-item" onclick="goToAppDetail('${app.id}')">
+                                <div class="app-icon"><img src="${app.iconUrl}" alt="${app.name}" onerror="this.style.display='none'"/></div>
+                                <div class="app-info">
+                                    <div class="app-name-row">
+                                        <span class="app-name">${app.name}</span>
+                                        <span class="app-rating-downloads"><i class="fa-solid fa-star"></i> ${app.rating}</span>
+                                    </div>
+                                    <div class="app-author-row">
+                                        <span class="app-author-name" onclick="event.stopPropagation();goToDeveloper('${app.developerId}')">${app.developer}</span>
+                                    </div>
+                                    <div class="app-desc">${app.shortDesc}</div>
+                                    ${updateDisplay ? `<div class="app-update-time"><i class="fa-solid fa-rotate"></i> <span class="update-date">${updateDisplay}</span></div>` : ''}
+                                    ${renderBlockedHint(app)}
+                                </div>
+                                ${renderVisitBtn(app)}
+                            </div>
+                        `;
+                }).join('');
+
+                initSkeletons(container);
+
+                // 渲染后应用当前搜索过滤
+                const searchInput = document.getElementById('search-apps');
+                if (searchInput) {
+                    filterAppList(searchInput.value);
+                }
+            }
+
+            // ---------- 应用详情 ----------
+            function renderAppDetail(appId) {
+                const app = getAppById(appId);
+                if (!app) return;
+                recordAppView(appId);
+                showPage('app-detail');
+
+                document.getElementById('detail-icon').innerHTML = `<img src="${app.iconUrl}" alt="${app.name}" onerror="this.style.display='none'"/>`;
+                document.getElementById('detail-name').textContent = app.name;
+                document.getElementById('detail-name').dataset.appId = app.id;
+                document.getElementById('detail-developer').innerHTML = `开发者：${app.developer}`;
+                document.getElementById('detail-developer').setAttribute('onclick', `goToDeveloper('${app.developerId}')`);
+                const rankInfo = getAppRank(app.id);
+                document.getElementById('detail-rank').textContent = rankInfo.rank === '—' ? '—' : `#${rankInfo.rank}`;
+                document.getElementById('detail-rank-label').textContent = rankInfo.rank === '—' ? '未上榜' : rankInfo.label;
+                document.getElementById('detail-rating').textContent = app.rating;
+                const displayVersion = getDisplayVersion(app);
+                document.getElementById('detail-version').textContent = displayVersion;
+                document.getElementById('detail-info-version').textContent = displayVersion;
+                document.getElementById('detail-category').textContent = app.categoryName || app.category;
+                document.getElementById('detail-status-text').textContent = app.statusText || '未知';
+                document.getElementById('detail-description').textContent = app.description || '暂无简介';
+
+                const banner = document.getElementById('status-banner');
+                const bannerMsg = app.notice || (app.status === 'blocked' ? '该应用因部署平台被封禁（GitHub），暂时无法访问，请耐心等待恢复。' : '');
+                if (bannerMsg) {
+                    banner.style.display = 'flex';
+                    let iconHtml = '';
+                    if (app.status === 'online') iconHtml = '<i class="fa-regular fa-circle-check" style="color:#2e7d32;"></i>';
+                    else if (app.status === 'beta') iconHtml = '<i class="fa-solid fa-triangle-exclamation" style="color:#e65100;"></i>';
+                    else iconHtml = '<i class="fa-solid fa-ban" style="color:#c62828;"></i>';
+                    document.getElementById('status-banner-icon').innerHTML = iconHtml;
+                    document.getElementById('status-banner-text').textContent = bannerMsg;
+                    banner.style.backgroundColor = app.status === 'online' ? '#e8f5e9' : (app.status === 'beta' ? '#fff3e0' : '#ffebee');
+                } else {
+                    banner.style.display = 'none';
+                }
+
+                initSkeletons(document.getElementById('detail-icon'));
+
+                const scContainer = document.getElementById('screenshots-container');
+                const previewTitle = document.getElementById('preview-title');
+                const hasShots = !!(app.screenshots && app.screenshots.length);
+                previewTitle.style.display = hasShots ? '' : 'none';
+                scContainer.style.display = hasShots ? '' : 'none';
+                if (hasShots) {
+                    scContainer.innerHTML = app.screenshots.map(url => `
+                            <div class="screenshot" onclick="previewImage('${url}')">
+                                <img src="${url}" alt="截图" onerror="this.style.display='none'"/>
+                            </div>
+                        `).join('');
+                    initSkeletons(scContainer);
+                }
+
+                const updateLog = document.getElementById('detail-update-log');
+                const updates = app.updates || [];
+                const showUpdates = updates.slice(0, 3);
+                if (showUpdates.length) {
+                    updateLog.innerHTML = showUpdates.map(u => `
+                            <div class="update-item">
+                                <div class="update-version">
+                                    ${renderUpdateHead(u)}
+                                    <span class="update-date">${u.date}</span>
+                                </div>
+                                <div class="update-content">${u.content}</div>
+                            </div>
+                        `).join('');
+                } else {
+                    updateLog.innerHTML = '<div style="padding:12px 0;color:#888;">暂无更新记录</div>';
+                }
+
+                document.getElementById('show-all-updates-btn').onclick = function() {
+                    showAllUpdates(app);
+                };
+
+                const dev = getDeveloperById(app.developerId);
+                if (dev) {
+                    document.getElementById('detail-dev-avatar').innerHTML = `<img src="${dev.avatarUrl}" alt="${dev.name}" onerror="this.style.display='none'"/>`;
+                    document.getElementById('detail-dev-name').textContent = dev.name;
+                    document.getElementById('detail-dev-desc').textContent = dev.description || '';
+                    const badge = document.getElementById('detail-dev-badge');
+                    if (dev.badge) {
+                        badge.className = `verified-badge badge-${dev.badge}`;
+                        badge.style.display = 'inline-flex';
+                        badge.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                    document.getElementById('detail-dev-card').setAttribute('onclick', `goToDeveloper('${dev.id}')`);
+                }
+
+                const collabSection = document.getElementById('collaborator-section');
+                if (app.collaborators && app.collaborators.length) {
+                    collabSection.style.display = 'block';
+                    const grid = document.getElementById('collaborator-grid');
+                    grid.innerHTML = app.collaborators.map(c => {
+                        const cDev = getDeveloperById(c.id);
+                        const avatarUrl = cDev ? cDev.avatarUrl : '';
+                        return `
+                                <div class="collaborator-item" onclick="goToDeveloper('${c.id}')">
+                                    <div class="collaborator-avatar"><img src="${avatarUrl}" alt="${c.name}" onerror="this.style.display='none'"/></div>
+                                    <div class="collaborator-info">
+                                        ${c.name}
+                                        <span class="collaborator-role">${c.role}</span>
+                                    </div>
+                                </div>
+                            `;
+                    }).join('');
+                } else {
+                    collabSection.style.display = 'none';
+                }
+
+                initSkeletons(document.getElementById('page-app-detail'));
+
+                const detailBtn = document.getElementById('detail-btn');
+                const stickyBtn = document.getElementById('sticky-visit-btn');
+                const updateVisitBtn = (btn) => {
+                    if (app.status === 'blocked') {
+                        btn.className = 'visit-btn blocked';
+                        btn.textContent = '访问';
+                        btn.onclick = function(e) { e.stopPropagation(); showAlert('该应用部署平台被封禁，暂时无法访问，请耐心等待恢复'); };
+                    } else if (app.status === 'online' && app.website) {
+                        btn.className = 'visit-btn online';
+                        btn.textContent = app.actionText || '访问';
+                        btn.onclick = function(e) { e.stopPropagation(); visitApp(app.id); };
+                    } else {
+                        btn.className = 'visit-btn error';
+                        btn.textContent = '不可用';
+                        btn.onclick = function(e) { e.stopPropagation(); showAlert('该应用暂时无法访问'); };
+                    }
+                };
+                updateVisitBtn(detailBtn);
+                updateVisitBtn(stickyBtn);
+                stickyBtn.style.display = 'inline-block';
+
+                const shareBtn = document.getElementById('detail-share-btn');
+                if (shareBtn) {
+                    shareBtn.style.display = 'inline-block';
+                    shareBtn.onclick = function(e) { e.stopPropagation(); openShare(app.id); };
+                }
+
+                document.getElementById('sticky-title').textContent = app.name;
+                document.getElementById('sticky-title').style.display = 'block';
+
+                renderRelated(app);
+            }
+
+            // ---------- 同类应用推荐 ----------
+            function renderRelated(currentApp) {
+                const section = document.getElementById('related-section');
+                const container = document.getElementById('related-list');
+                if (!section || !container) return;
+
+                const related = getAllApps()
+                    .filter(a => a.id !== currentApp.id && a.category === currentApp.category)
+                    .sort((a, b) => {
+                        const da = getLatestUpdateDate(a) || '';
+                        const db = getLatestUpdateDate(b) || '';
+                        return db.localeCompare(da);
+                    })
+                    .slice(0, 4);
+
+                if (!related.length) {
+                    section.style.display = 'none';
+                    return;
+                }
+                section.style.display = 'block';
+                container.innerHTML = related.map(app => {
+                    const latestDate = getLatestUpdateDate(app);
+                    const updateDisplay = latestDate ? `更新于 ${timeAgo(latestDate)}` : '';
+                    return `
+                        <div class="app-list-item" onclick="goToAppDetail('${app.id}')">
+                            <div class="app-icon"><img src="${app.iconUrl}" alt="${app.name}" onerror="this.style.display='none'"/></div>
+                            <div class="app-info">
+                                <div class="app-name-row">
+                                    <span class="app-name">${app.name}</span>
+                                    <span class="app-rating-downloads"><i class="fa-solid fa-star"></i> ${app.rating}</span>
+                                </div>
+                                <div class="app-desc">${app.shortDesc}</div>
+                                ${updateDisplay ? `<div class="app-update-time"><i class="fa-solid fa-rotate"></i> <span class="update-date">${updateDisplay}</span></div>` : ''}
+                                ${renderBlockedHint(app)}
+                            </div>
+                            ${renderVisitBtn(app)}
+                        </div>
+                    `;
+                }).join('');
+                initSkeletons(container);
+            }
+            window.goToAppDetail = function(appId) { location.hash = '#/app/' + appId; };
+
+            // ---------- 全部更新日志弹窗 ----------
+            function showAllUpdates(app) {
+                const modal = document.getElementById('update-modal');
+                const list = document.getElementById('modal-update-list');
+                const updates = app.updates || [];
+                if (updates.length) {
+                    list.innerHTML = updates.map(u => `
+                            <div class="modal-update-item">
+                                <div class="modal-update-version">
+                                    ${renderUpdateHead(u)}
+                                    <span class="modal-update-date">${u.date}</span>
+                                </div>
+                                <div class="modal-update-content">${u.content}</div>
+                            </div>
+                        `).join('');
+                } else {
+                    list.innerHTML = '<div style="padding:12px 0;color:#888;">暂无更新记录</div>';
+                }
+                modal.classList.add('active');
+            }
+            document.getElementById('modal-close-btn').onclick = function() {
+                document.getElementById('update-modal').classList.remove('active');
+            };
+            document.getElementById('update-modal').onclick = function(e) {
+                if (e.target === this) this.classList.remove('active');
+            };
+
+            // ---------- 访问应用 ----------
+            window.visitApp = function(appId) {
+                const app = getAppById(appId);
+                if (!app) return;
+                if (app.status === 'blocked') {
+                    showAlert('该应用部署平台被封禁，暂时无法访问，请耐心等待恢复');
+                    return;
+                }
+                if (app.status === 'online' && app.website) {
+                    window.open(app.website, '_blank');
+                } else {
+                    showAlert(app.notice || '该应用暂无外部链接或已下架');
+                }
+            };
+
+            // ---------- 提示弹窗 ----------
+            function showAlert(msg) {
+                document.getElementById('alert-message').textContent = msg;
+                document.getElementById('alert-overlay').classList.add('active');
+            }
+            document.getElementById('alert-btn').onclick = function() {
+                document.getElementById('alert-overlay').classList.remove('active');
+            };
+            document.getElementById('alert-overlay').onclick = function(e) {
+                if (e.target === this) this.classList.remove('active');
+            };
+            window.showAlert = showAlert;
+
+            // ---------- 图片预览 ----------
+            window.previewImage = function(url) {
+                document.getElementById('preview-image').src = url;
+                document.getElementById('image-overlay').classList.add('active');
+            };
+            window.closeImagePreview = function() {
+                document.getElementById('image-overlay').classList.remove('active');
+                document.getElementById('preview-image').src = '';
+            };
+
+            // ---------- 开发者页面 ----------
+            function renderDeveloperDetail(devId) {
+                const dev = getDeveloperById(devId);
+                if (!dev) return;
+                showPage('developer');
+
+                document.getElementById('dev-avatar').innerHTML = `<img src="${dev.avatarUrl}" alt="${dev.name}" onerror="this.style.display='none'"/>`;
+                document.getElementById('dev-name').textContent = dev.name;
+                const badge = document.getElementById('dev-badge');
+                if (dev.badge) {
+                    badge.className = `verified-badge badge-${dev.badge}`;
+                    badge.style.display = 'inline-flex';
+                    badge.innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else {
+                    badge.style.display = 'none';
+                }
+                document.getElementById('dev-desc').textContent = dev.description || '';
+                const { owned, assist } = getDeveloperApps(devId);
+                const allApps = [...owned, ...assist];
+                let totalRating = 0;
+                allApps.forEach(a => {
+                    totalRating += parseFloat(a.rating) || 0;
+                });
+                const avgRating = allApps.length ? (totalRating / allApps.length).toFixed(1) : '0';
+                document.getElementById('dev-rating-downloads').innerHTML = `<i class="fa-solid fa-star" style="color:#FFB800;"></i> ${avgRating} · ${allApps.length} 个应用`;
+                document.getElementById('dev-app-count').textContent = allApps.length;
+
+                const ownedContainer = document.getElementById('dev-owned-apps');
+                if (owned.length) {
+                    ownedContainer.innerHTML = renderAppListItems(owned);
+                    initSkeletons(ownedContainer);
+                } else {
+                    ownedContainer.innerHTML = '<div style="padding:12px 16px;color:#888;">暂无独立开发的应用</div>';
+                }
+
+                initSkeletons(document.getElementById('page-developer'));
+
+                const assistContainer = document.getElementById('dev-assist-apps');
+                const assistTitle = document.getElementById('dev-assist-title');
+                if (assist.length) {
+                    assistTitle.style.display = 'block';
+                    assistContainer.style.display = 'block';
+                    assistContainer.innerHTML = renderAppListItems(assist);
+                } else {
+                    assistTitle.style.display = 'none';
+                    assistContainer.style.display = 'none';
+                }
+            }
+            window.goToDeveloper = function(devId) { location.hash = '#/dev/' + devId; };
+
+            function renderAppListItems(apps) {
+                return apps.map(app => {
+                    const latestDate = getLatestUpdateDate(app);
+                    const updateDisplay = latestDate ? `更新于 ${timeAgo(latestDate)}` : '';
+                    return `
+                            <div class="app-list-item" onclick="goToAppDetail('${app.id}')">
+                                <div class="app-icon"><img src="${app.iconUrl}" alt="${app.name}" onerror="this.style.display='none'"/></div>
+                                <div class="app-info">
+                                    <div class="app-name-row">
+                                        <span class="app-name">${app.name}</span>
+                                        <span class="app-rating-downloads"><i class="fa-solid fa-star"></i> ${app.rating}</span>
+                                    </div>
+                                    <div class="app-desc">${app.shortDesc}</div>
+                                    ${updateDisplay ? `<div class="app-update-time"><i class="fa-solid fa-rotate"></i> <span class="update-date">${updateDisplay}</span></div>` : ''}
+                                    ${renderBlockedHint(app)}
+                                </div>
+                                ${renderVisitBtn(app)}
+                            </div>
+                        `;
+                }).join('');
+            }
+
+            // ---------- 社区（内部函数，但不再被切换调用） ----------
+            let communityFilter = 'all';
+            window.switchCommunityTab = function(type, el) {
+                communityFilter = type;
+                document.querySelectorAll('.community-tab').forEach(t => t.classList.remove('active'));
+                if (el) el.classList.add('active');
+                renderCommunity(type);
+            };
+
+            function renderCommunity(type) {
+                const container = document.getElementById('post-list');
+                let posts = POSTS || [];
+                if (type !== 'all') {
+                    posts = posts.filter(p => p.type === type);
+                }
+                container.innerHTML = posts.map(post => `
+                        <div class="post-card ${post.type === 'official' ? 'official' : ''}">
+                            <div class="post-header">
+                                <div class="post-avatar"><img src="${post.avatarUrl}" alt="${post.username}" onerror="this.style.display='none'"/></div>
+                                <div>
+                                    <div class="post-user-row">
+                                        <span class="post-username ${post.type === 'official' ? 'username-official' : ''}">${post.username}</span>
+                                        <span class="verified-badge badge-${post.badge || 'gray'}"><i class="fa-solid fa-check"></i></span>
+                                        <span class="post-time">${post.time}</span>
+                                    </div>
+                                    ${post.badgeText ? `<span style="font-size:12px;color:#888;">${post.badgeText}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="post-content">${post.content}</div>
+                            <div class="post-actions">
+                                <span class="post-action"><i class="fa-regular fa-heart"></i> ${post.likes}</span>
+                                <span class="post-action"><i class="fa-regular fa-comment"></i> ${post.comments}</span>
+                                <span class="post-action"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${post.shares}</span>
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            // ---------- 更新动态流 ----------
+            function renderUpdatesStream() {
+                const container = document.getElementById('updates-list');
+                if (!container) return;
+
+                // 把所有应用的更新日志拍平
+                const all = [];
+                getAllApps().forEach(app => {
+                    (app.updates || []).forEach(u => {
+                        if (!u.date) return;
+                        all.push({ app, update: u });
+                    });
+                });
+
+                all.sort((a, b) => {
+                    if (a.update.date !== b.update.date) return b.update.date.localeCompare(a.update.date);
+                    return (b.update.version || '').localeCompare(a.update.version || '');
+                });
+
+                if (!all.length) {
+                    container.innerHTML = '<div class="stream-empty">暂无更新记录</div>';
+                    return;
+                }
+
+                container.innerHTML = all.map(({ app, update }) => `
+                    <div class="stream-item" onclick="goToAppDetail('${app.id}')">
+                        <div class="stream-icon"><img src="${app.iconUrl}" alt="${app.name}" onerror="this.style.display='none'"/></div>
+                        <div class="stream-main">
+                            <div class="stream-head">
+                                <span class="stream-app">${app.name}</span>
+                                ${renderUpdateHead(update)}
+                                <span class="stream-date">${timeAgo(update.date)}</span>
+                            </div>
+                            <div class="stream-content">${update.content}</div>
+                        </div>
+                    </div>
+                `).join('');
+                initSkeletons(container);
+            }
+
+            // ---------- 创作者列表 ----------
+            function renderCreators() {
+                const container = document.getElementById('creator-list');
+                const devs = Object.values(DEVELOPERS);
+                container.innerHTML = devs.map(dev => `
+                        <div class="creator-item" onclick="goToDeveloper('${dev.id}')">
+                            <div class="creator-avatar"><img src="${dev.avatarUrl}" alt="${dev.name}" onerror="this.style.display='none'"/></div>
+                            <div class="creator-info">
+                                <div class="creator-name-row">
+                                    <span class="creator-name">${dev.name}</span>
+                                    ${dev.badge ? `<span class="verified-badge badge-${dev.badge}"><i class="fa-solid fa-check"></i></span>` : ''}
+                                </div>
+                                <div class="creator-desc">${dev.description || ''}</div>
+                            </div>
+                            <div class="creator-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                    `).join('');
+                initSkeletons(container);
+            }
+
+            // ---------- 搜索功能绑定 ----------
+            function setupSearch(inputId, callback) {
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                input.addEventListener('input', function() {
+                    const keyword = this.value.trim().toLowerCase();
+                    callback(keyword);
+                });
+            }
+
+            // 应用页搜索
+            setupSearch('search-apps', function(keyword) {
+                filterAppList(keyword);
+            });
+
+            // 首页搜索：切换至应用页并同步搜索词
+            setupSearch('search-home', function(keyword) {
+                if (keyword) {
+                    switchTab('apps');
+                    const appsInput = document.getElementById('search-apps');
+                    if (appsInput) {
+                        appsInput.value = keyword;
+                        filterAppList(keyword);
+                    }
+                } else {
+                    switchTab('apps');
+                    const appsInput = document.getElementById('search-apps');
+                    if (appsInput) {
+                        appsInput.value = '';
+                        filterAppList('');
+                    }
+                }
+            });
+
+            // 社区搜索（保留但独立）
+            setupSearch('search-community', function(keyword) {
+                document.querySelectorAll('#post-list .post-card').forEach(post => {
+                    const content = post.querySelector('.post-content')?.textContent?.toLowerCase() || '';
+                    post.style.display = content.includes(keyword) ? '' : 'none';
+                });
+            });
+
+            // ---------- 路由 ----------
+            function parseRoute() {
+                const h = location.hash.replace(/^#\/?/, '');
+                const parts = h.split('/').filter(Boolean);
+
+                if (parts[0] === 'app' && parts[1]) {
+                    renderAppDetail(parts[1]);
+                    return;
+                }
+                if (parts[0] === 'dev' && parts[1]) {
+                    renderDeveloperDetail(parts[1]);
+                    return;
+                }
+                const tab = parts[0] || 'home';
+                if (tab === 'home' || tab === 'apps' || tab === 'mine' || tab === 'updates') {
+                    showPage(tab);
+                    if (tab === 'home') renderHome();
+                    else if (tab === 'apps') renderApps('all');
+                    else if (tab === 'mine') renderCreators();
+                    else if (tab === 'updates') renderUpdatesStream();
+                } else {
+                    showPage('home');
+                    renderHome();
+                }
+            }
+            window.addEventListener('hashchange', parseRoute);
+
+            // ---------- 初始化 ----------
+            homeSortMode = 'update';
+            document.querySelectorAll('.rank-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.mode === 'update');
+            });
+
+            initNavGlow();
+            renderAds();
+
+            // 先填充三个静态列表，路由再决定显示哪一页
+            renderHome();
+            renderApps('all');
+            renderCommunity('all');
+            renderCreators();
+            renderUpdatesStream();
+
+            // 无 hash 时补一个，保证地址栏始终可分享
+            if (!location.hash || location.hash === '#') {
+                history.replaceState(null, '', '#/home');
+            }
+            parseRoute();
+
+            window.renderHome = renderHome;
+            window.renderApps = renderApps;
+            window.renderCommunity = renderCommunity;
+            window.renderCreators = renderCreators;
+            window.renderUpdatesStream = renderUpdatesStream;
+            window.showAllUpdates = showAllUpdates;
+            window.getLatestUpdateDate = getLatestUpdateDate;
+            window.filterAppList = filterAppList;
+            window.moveNavIndicator = moveNavIndicator;
+            window.showShareDialog = showShareDialog;
+            window.buildShareUrl = buildShareUrl;
+            window.openShare = openShare;
+            window.renderAds = renderAds;
+            window.buildAdList = buildAdList;
+            window.recordAppView = recordAppView;
+            window.getViewHistory = getViewHistory;
+            window.renderAppDetail = renderAppDetail;
+            window.renderDeveloperDetail = renderDeveloperDetail;
+
+            // 首次定位不做动画，避免布局未稳定时过渡卡在初始值
+            moveNavIndicator(false);
+            window.addEventListener('resize', () => moveNavIndicator(false));
+            window.addEventListener('load', () => moveNavIndicator(false));
+
+            // 注册 Service Worker（仅 HTTPS / localhost 生效，file:// 下静默失败）
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js').catch(() => {});
+                });
+            }
+        })();
+    </script>
+
+</body>
+</html>
